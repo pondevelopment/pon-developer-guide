@@ -2,7 +2,7 @@
 
 ## 1 Business understanding becomes a core skill
 
-Product teams combine business knowledge with technical judgment to decide what to build. They challenge assumptions with users throughout development and measure success by improvements in business outcomes.
+Product teams combine business knowledge with technical judgment to decide what to build and which tradeoffs to accept. They challenge assumptions with users throughout development and measure success by improvements in business outcomes.
 
 ## 2 Interfaces adapt to the user’s intent
 
