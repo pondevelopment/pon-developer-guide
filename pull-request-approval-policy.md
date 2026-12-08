@@ -1,143 +1,97 @@
-# Pull Request Approval Policy
+# Pull Request Approval Policy: Ship, Show, Ask
 
 ## Why this policy exists
 
-Pull requests should protect quality **and** preserve flow. If every change waits for the same level of review, low-risk work gets stuck in the queue and lead time grows for no good reason.
+AI-assisted coding raises code output faster than people can review it. When every change waits for the same human approval, review becomes the bottleneck and work in progress piles up.
 
-This policy sets clear boundaries for when an Individual Contributor may merge their own pull request, when peer approval is expected, and when stronger review is mandatory.
+Splitting work into smaller PRs does not solve this. PRs get smaller, but there are more of them to review. **What actually controls throughput is how much human review each change gets, not how the change is sliced.**
 
-This policy assumes changes still go through a pull request to a protected branch. It changes the **approval expectation**, not the expectation to create a PR.
+This policy routes each change to the lightest review that is safe for it. Changes still go through a pull request to a protected branch. The policy changes *when* a human reviews, not *whether* the change is visible.
 
-The goal is simple:
+## Sort every change with two questions
 
-* keep the benefits of code review
-* reduce avoidable waiting time
-* focus human attention where risk is highest
-* support modern AI-assisted and agentic development without reducing accountability
+1. **How bad is the damage if it is wrong?**
+2. **How fast can it be undone?**
 
+The answers place each change in one of three tiers, a pattern widely known as [Ship / Show / Ask](https://martinfowler.com/articles/ship-show-ask.html). If a PR spans several tiers, the strictest tier applies.
 
-## Core principles
+| Tier | What qualifies | Review |
+| --- | --- | --- |
+| **Ship** | Copy, styling, docs, tests, developer tooling, patch dependency bumps | Automated checks only. Merges when the checks pass. |
+| **Show** | Ordinary features and bug fixes in well-tested code | Merges behind a percentage rollout. A human reviews after merge. |
+| **Ask** | Changes that lose data or break contracts others rely on (see below) | Human approval before merge. |
 
-1. **Risk determines review depth.** The higher the risk, the stronger the approval requirement.
-2. **The author remains accountable.** Using AI tools, pair programming, or automated refactoring tools does not transfer responsibility away from the person opening the PR.
-3. **Automated checks come first.** If the repository has tests, linting, security checks, or deployment validation, they must pass before merge unless an incident process explicitly allows otherwise.
-4. **Repository protections win.** If branch protection, CODEOWNERS, or compliance rules require more approvals than this document, follow the stricter rule.
-5. **Flow matters.** Review is a quality mechanism, not a waiting ritual. Low-risk changes should move quickly.
+Most of our work is internal applications, where a mistake is annoying rather than costly and can be undone quickly. That is why the Ask tier is deliberately narrow.
 
-## Approval policy
+Ship changes that run in production, such as dependency bumps, still deploy through the same staged rollout as Show. Skipping pre-merge review never means skipping the safety net.
 
-Use the highest applicable level below. If a PR contains several kinds of change, apply the strictest approval rule.
+### What always goes to Ask
 
-| Change level | Typical examples | Approval requirement | Conditions |
-| --- | --- | --- | --- |
-| **Level 0: Trivial and non-functional** | Documentation only, spelling fixes, comments, formatting-only changes, renames with no behaviour change, generated file refresh with no logic change | **No peer approval required** | Author reviews the full diff, all required checks pass, and the PR does not touch protected or high-risk areas |
-| **Level 1: Low-risk implementation change** | Small refactor with unchanged behaviour, isolated bug fix with test coverage, feature-flagged change, dependency patch/minor update with green checks | **Peer review requested, but author may merge after the response window if nobody responds** | PR explains why it is low risk, required checks pass, no unresolved comments, and the author has asked for review in the normal team channel |
-| **Level 2: Standard product or code change** | Most feature work, business logic changes, API changes, schema changes, test strategy changes, moderate refactors | **At least 1 peer approval required** | Reviewer should understand the change and be comfortable owning the merge decision |
-| **Level 3: High-risk or sensitive change** | Authentication, authorization, permissions, payments, personal data handling, security controls, infrastructure or deployment changes, shared platform code, irreversible migrations | **At least 2 approvals, including an owner or domain-capable reviewer where relevant** | Consider synchronous review for larger or riskier changes |
+* Destructive or hard-to-reverse schema changes and data migrations
+* Breaking changes to APIs, events or contracts that other teams or systems depend on
+* Authentication, authorization, permission logic and other security controls (for example secrets handling, encryption, input validation)
+* Handling of personal, financial or otherwise regulated data
+* Shared libraries and platform components used by other teams, because your rollout does not protect their consumers
+* Production CI/CD pipeline and infrastructure changes
+* Any change where the author is not confident about the impact
 
-## Response window for low-risk changes
+Ask changes need at least one approval from someone who understands the affected area. Use CODEOWNERS to name those people.
 
-For **Level 1** changes, the default response window is **4 business hours** during the team's normal working day.
+## Encode the tiers in the pipeline
 
-If no reviewer has responded after that window, the author may merge **provided that**:
+Do not decide tiers case by case. Let the pipeline decide, so that a person is pulled in only when a check trips:
 
-* the PR was clearly marked or described as low risk
-* all required automated checks passed
-* there are no unresolved review comments
-* the author has reviewed the diff carefully
-* the change does not affect a protected or high-risk area
+* **Path-based rules** use CODEOWNERS and path filters so that changes to `docs/`, tests or styling never wait for a human, while changes to migrations, auth or infrastructure always do.
+* **Schema diff checks** fail CI, or require approval, when a migration drops or renames columns or tables.
+* **API contract checks** (for example OpenAPI diffing) flag breaking changes to public or shared APIs.
+* **Labels** such as `ship`, `show` and `ask`, applied automatically by those rules, make the tier visible on every PR.
 
-## What cannot be self-merged
+## Preconditions for Show: ship first, fix fast
 
-The following always require peer approval, even if the code change looks small:
+Shipping first and fixing fast is only safe for reversible changes when all three of these hold:
 
-* changes to authentication, authorization, or security controls
-* changes affecting personal data, finance, legal, or compliance requirements
-* database migrations that are destructive, hard to reverse, or operationally risky
-* changes to the production configuration for CI/CD pipelines or infrastructure
-* changes in shared libraries or platform components used by multiple teams
-* changes where the author is not confident about the impact
-* any change where branch protection or CODEOWNERS require approval
+1. **Fast rollback.** The change can be rolled back or switched off within minutes.
+2. **Fast alerts.** Alerts reach a human within minutes.
+3. **Staged rollout.** The change reaches a small share of users first.
 
-## Expectations for authors
+**If a service does not meet all three, its Show changes are treated as Ask** until it does. Staged rollout is the gap we see most often: without it, a bad change reaches every user before any alert can fire.
 
-Before merging any pull request, the author should be able to say yes to all of the following:
+### Closing the gap on Cloudflare
 
-* I understand the change and could explain it without relying on an AI tool to do that for me.
-* I reviewed the full diff, including generated files and configuration changes.
-* I ran or observed the relevant automated checks.
-* I added or updated tests where the change materially affects behaviour.
-* I called out risks, rollout notes, and follow-up work in the PR description where relevant.
-* I chose the approval level based on risk, not based on urgency or convenience.
+* **[Gradual deployments](https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/)** send a percentage of requests to the new Worker version while the rest stay on the previous version, and you can roll back to a stable version. This needs no code changes. By default, each *request* is routed independently, so one user can hit both versions. To limit the rollout to a share of *users*, enable [version affinity](https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/version-affinity/) or use Flagship. Also watch for version skew: static assets can return 404 across versions, and Durable Objects run only one version at a time.
+* **[Flagship](https://developers.cloudflare.com/flagship/targeting/percentage-rollouts/)** is Cloudflare's feature-flag service, and an improvement on conditionals in config files. Its percentage rollouts use consistent hashing, so a given user always sees the same variant. Start at 5%, watch errors, latency and product metrics, then widen to 100%.
+
+Start with gradual deployments on one low-risk service, then add Flagship where you need per-feature control. Changes that lose data or break contracts that others rely on stay in Ask, whatever the rollout tooling.
+
+## Speed levers
+
+These practices stack on top of the tiers. Each one cuts the human time spent per change.
+
+* **AI first pass.** AI review and automated checks catch surface issues, so humans spend their time on architecture and business logic.
+* **Review intent, not code.** The AI writes a short plan up front, a human approves it in minutes, and the PR is then checked against that plan.
+* **Self-review before review.** The author's AI reviews its own work before anyone else sees the PR, ideally using a different model or a fresh session.
+* **Merge queue and auto-merge.** Approved changes land without someone watching over them.
+* **Preview environments.** Reviewers click through the running change instead of reading the diff.
+
+## Accountability
+
+Lighter review does not mean less ownership.
+
+* **Every PR has a named human owner.** For agent-authored PRs, assign the owner when the task is assigned, so that no PR waits without an owner.
+* **The owner chooses the tier based on risk,** not on urgency or convenience. A large AI-generated change is not Ship just because it was fast to write.
+* **The owner can explain the change** without relying on an AI tool, and has called out risks and rollout notes in the PR description.
+* **Show changes are reviewed after merge.** The post-merge review is real: findings are fixed forward or rolled back, not ignored.
 
 ## Expectations for reviewers
 
-Reviewers help the team maintain both quality and throughput.
-
-* If you can review, respond promptly.
-* If you cannot review in a reasonable time, decline quickly so the author can ask someone else.
-* Block only for issues that matter: correctness, security, maintainability, operability, or clarity of intent.
-* Prefer comments that improve the change without unnecessarily extending cycle time.
-
-## AI-assisted development
-
-AI assistance does **not** lower the review bar.
-
-If anything, AI can increase the volume and speed of change, which makes risk-based approval even more important. The human author is still responsible for:
-
-* understanding the code being merged
-* validating that the solution works
-* checking for security, privacy, and operational impact
-* choosing the correct approval level
-
-Large AI-generated changes should not be treated as trivial just because they were fast to produce.
-
-## Examples
-
-### May self-merge immediately
-
-* README clarification
-* typo fix in UI text
-* formatting-only change produced by a standard formatter
-* comment cleanup
-
-### May self-merge after the response window
-
-* small refactor with unchanged tests
-* dependency patch update with green CI and no breaking changes
-* isolated bug fix in a non-sensitive area with clear test coverage
-
-### Must wait for approval
-
-* new endpoint or API contract change
-* permission or role logic change
-* a destructive database migration
-* production deployment pipeline update
-* change affecting customer data handling
-
-## Recommended repository settings
-
-Where possible, repositories should support this policy with configuration:
-
-* require pull requests before merging to protected branches
-* require status checks to pass
-* use CODEOWNERS for sensitive areas
-* allow maintainers to bypass approval only where an agreed incident process exists
-* use labels such as `trivial`, `low-risk`, and `high-risk` to make review expectations visible
+* Respond promptly to Ask reviews. If you cannot review in reasonable time, decline quickly so the author can ask someone else.
+* For Show reviews, focus on what the automated checks cannot see: design, business logic and operability.
+* Block only for issues that matter: correctness, security, data safety and contract compatibility.
 
 ## Emergency changes
 
-Production incidents sometimes require immediate action. In those cases, follow the incident process defined by the team or platform owner.
+During production incidents, follow the team's incident process. If an emergency bypass is used, keep the change as small as possible, record why the bypass was needed, and request a retrospective review once the incident is stable.
 
-Where an emergency bypass is used:
+## Precedence
 
-* keep the change as small as possible
-* document why the normal approval path was bypassed
-* request retrospective review after the incident is stable
-
-
-## Final note
-
-This policy is intended to create **clarity, trust, and speed**. It should reduce unnecessary waiting without normalizing careless merges.
-
-When in doubt, choose the safer path and ask for review.
+Branch protection, CODEOWNERS and compliance requirements always take precedence. Where they demand more review than this policy, follow them. When in doubt, choose Ask.
