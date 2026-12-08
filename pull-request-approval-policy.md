@@ -18,7 +18,7 @@ The answers place each change in one of three tiers, a pattern widely known as [
 | Tier | What qualifies | Review |
 | --- | --- | --- |
 | **Ship** | Copy, styling, docs, tests, developer tooling, patch dependency bumps | Automated checks only. Merges when the checks pass. |
-| **Show** | Ordinary features and bug fixes in well-tested code | Merges behind a percentage rollout. A human reviews after merge. |
+| **Show** | Ordinary features and bug fixes in well-tested code, minor dependency updates | Merges behind a percentage rollout. A human reviews after merge. |
 | **Ask** | Changes that lose data or break contracts others rely on (see below) | Human approval before merge. |
 
 Most of our work is internal applications, where a mistake is annoying rather than costly and can be undone quickly. That is why the Ask tier is deliberately narrow.
@@ -33,6 +33,7 @@ Ship changes that run in production, such as dependency bumps, still deploy thro
 * Handling of personal, financial or otherwise regulated data
 * Shared libraries and platform components used by other teams, because your rollout does not protect their consumers
 * Production CI/CD pipeline and infrastructure changes
+* Major dependency updates, because they may contain breaking changes
 * Any change where the author is not confident about the impact
 
 Ask changes need at least one approval from someone who understands the affected area. Use CODEOWNERS to name those people.
@@ -80,17 +81,22 @@ Lighter review does not mean less ownership.
 * **Every PR has a named human owner.** For agent-authored PRs, assign the owner when the task is assigned, so that no PR waits without an owner.
 * **The owner chooses the tier based on risk,** not on urgency or convenience. A large AI-generated change is not Ship just because it was fast to write.
 * **The owner can explain the change** without relying on an AI tool, and has called out risks and rollout notes in the PR description.
+* **The owner is available to follow up.** Open a PR only when you can act on review feedback within the same response window you expect from reviewers, and merge or roll back promptly.
 * **Show changes are reviewed after merge.** The post-merge review is real: findings are fixed forward or rolled back, not ignored.
 
 ## Expectations for reviewers
 
-* Respond promptly to Ask reviews. If you cannot review in reasonable time, decline quickly so the author can ask someone else.
-* For Show reviews, focus on what the automated checks cannot see: design, business logic and operability.
-* Block only for issues that matter: correctness, security, data safety and contract compatibility.
+* **Respond to Ask reviews within the same working day.** For example, a PR requested before noon gets a response before the end of that working day.
+* **Decline explicitly.** If you cannot review in time, say so on the PR straight away so the author can ask someone else. If you do not decline, you have accepted the review. Do not silently remove yourself as a reviewer.
+* **For Show reviews,** focus on what the automated checks cannot see: design, business logic and operability.
+* **Block only for issues that matter:** correctness, security, data safety and contract compatibility.
+* **Do not block for** style that linters and formatters already enforce, personal preferences, or an alternative approach that is no better. Mark these as non-blocking suggestions (for example with `nit:`) and approve.
 
 ## Emergency changes
 
 During production incidents, follow the team's incident process. If an emergency bypass is used, keep the change as small as possible, record why the bypass was needed, and request a retrospective review once the incident is stable.
+
+Review requests for an emergency change take priority over other work. A reviewer who is asked should drop what they are doing and respond.
 
 ## Precedence
 
