@@ -57,12 +57,14 @@ Shipping first and fixing fast is only safe for reversible changes when all thre
 
 **If a service does not meet all three, its Show changes are treated as Ask** until it does. Staged rollout is the gap we see most often: without it, a bad change reaches every user before any alert can fire.
 
-### Closing the gap on Cloudflare
+### Closing the gap on Cloudflare: options to pilot
 
-* **[Gradual deployments](https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/)** send a percentage of requests to the new Worker version while the rest stay on the previous version, and you can roll back to a stable version. This needs no code changes. By default, each *request* is routed independently, so one user can hit both versions. To limit the rollout to a share of *users*, enable [version affinity](https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/version-affinity/) or use Flagship. Also watch for version skew: static assets can return 404 across versions, and Durable Objects run only one version at a time.
+These options are not yet in use. Pilot them on one low-risk service before adopting them more widely. Until a service has a proven staged rollout, its Show changes stay in Ask.
+
+* **[Gradual deployments](https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/)** send a percentage of requests to the new Worker version while the rest stay on the previous version, and you can roll back to a stable version. This needs no application code changes. Instead, the GitHub Actions deploy step runs `wrangler versions upload` followed by `wrangler versions deploy <new-version>@10% <old-version>@90% -y`, rather than a plain `wrangler deploy`. Gradual deployments are available only for Workers, not for legacy Pages projects, which is one more reason to create new projects as Workers. By default, each *request* is routed independently, so one user can hit both versions. To limit the rollout to a share of *users*, enable [version affinity](https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/version-affinity/) or use Flagship. Also watch for version skew: static assets can return 404 across versions, and Durable Objects run only one version at a time.
 * **[Flagship](https://developers.cloudflare.com/flagship/targeting/percentage-rollouts/)** is Cloudflare's feature-flag service, and an improvement on conditionals in config files. Its percentage rollouts use consistent hashing, so a given user always sees the same variant. Start at 5%, watch errors, latency and product metrics, then widen to 100%.
 
-Start with gradual deployments on one low-risk service, then add Flagship where you need per-feature control. Changes that lose data or break contracts that others rely on stay in Ask, whatever the rollout tooling.
+Start the pilot with gradual deployments, then add Flagship where you need per-feature control. Changes that lose data or break contracts that others rely on stay in Ask, whatever the rollout tooling.
 
 ## Speed levers
 
