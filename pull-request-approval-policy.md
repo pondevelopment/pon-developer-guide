@@ -21,6 +21,8 @@ The answers place each change in one of three tiers, a pattern widely known as [
 | **Show** | Ordinary features and bug fixes in well-tested code, minor dependency updates | Merges behind a percentage rollout. A human reviews after merge. |
 | **Ask** | Changes that lose data or break contracts others rely on (see below) | Human approval before merge. |
 
+**Well-tested** means the behaviour you are changing is covered by automated tests that run in CI and would fail if your change broke it, and your PR adds or updates tests for the new behaviour. Unit tests with mocks are enough for logic inside one service. If the change crosses a boundary, such as a database, an external API or another service, at least one integration or contract test must exercise that boundary. If the code isn't well-tested, the change goes to Ask, or you add the missing tests first so it qualifies for Show. Coverage percentages are a useful signal in CI, but they are not the bar.
+
 Most of our work is internal applications, where a mistake is annoying rather than costly and can be undone quickly. That is why the Ask tier is deliberately narrow.
 
 Ship changes that run in production, such as dependency bumps, still deploy through the same staged rollout as Show. Skipping pre-merge review never means skipping the safety net.
