@@ -7,6 +7,8 @@ PRs are a great way of sharing information, and can help us be aware of the chan
 
 **Ultimately though, the primary reason we use PRs is to encourage quality contributions to our code repositories**
 
+How much human review a change needs before merge is set by the [Pull Request Approval Policy](./pull-request-approval-policy.md), which sorts changes into three tiers: Ship, Show and Ask. Wherever this page says a reviewer is "required" to check a changeset before merge, read it as applying to **Ask** changes only. **Ship** changes merge when the automated checks pass, and **Show** changes are reviewed after merge.
+
 Done well, the commits (and their attached messages) contained within tell a story to people examining the code at a later date. If we are not careful to ensure the quality of these commits, we silently lose this ability.
 
 **Poor quality code can be refactored. A terrible commit lasts forever.**
