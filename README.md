@@ -111,6 +111,8 @@ Pull requests are an important tool for code quality, in summary the Pon best pr
 
 For more details please refer to [pull requests best practices](https://github.com/pondevelopment/pon-developer-guide/blob/main/pull-requests.md)
 
+To decide how much human review a change needs (Ship, Show or Ask), refer to the [pull request approval policy](https://github.com/pondevelopment/pon-developer-guide/blob/main/pull-request-approval-policy.md).
+
 ## Security
 
 Pon implements security by design
