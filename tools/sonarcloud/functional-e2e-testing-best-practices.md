@@ -1,3 +1,14 @@
+---
+id: functional-e2e-testing-best-practices
+title: Functional E2E testing best practices
+summary: Apply these practices and tooling recommendations when writing and maintaining functional end-to-end frontend tests.
+type: testing
+languages: [all]
+use_cases: [all]
+products: [all]
+status: active
+---
+
 # Functional E2E Testing Best Practices <!-- omit from toc -->
 
 This document outlines what are considered to be best practices for writing and maintaining Functional End to End (E2E) tests for testing the front end of an application.

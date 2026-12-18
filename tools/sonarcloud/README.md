@@ -1,3 +1,14 @@
+---
+id: sonarcloud-guide
+title: Pon SonarCloud guide
+summary: Use this guide for Pon SonarCloud onboarding, quality profiles, coverage reporting, and analysis scope.
+type: process
+languages: [all]
+use_cases: [all]
+products: [all]
+status: active
+---
+
 # Pon SonarCloud guide
 
 ## Onboarding

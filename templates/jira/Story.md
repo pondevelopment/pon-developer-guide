@@ -1,3 +1,15 @@
+---
+id: jira-story-template
+title: Jira story template
+summary: Use this template to describe a user story, its scope, documentation, acceptance criteria, and stakeholders.
+type: template
+languages: [all]
+use_cases: [all]
+products: [all]
+status: active
+template: jira-story
+---
+
 # Story ticket template
 
 Use this template for describing a user story. It is important to that the input describes the perspective of the user, the scope or boundaries of the change (e.g. which part of the solution), the acceptance criteria and the stakeholders that need to be informed. Provide as much input as possible for a good briefing.

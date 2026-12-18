@@ -1,3 +1,15 @@
+---
+id: jira-epic-template
+title: Jira epic template
+summary: Use this template to define an epic's context, scope, business case, outcomes, and stakeholders.
+type: template
+languages: [all]
+use_cases: [all]
+products: [all]
+status: active
+template: jira-epic
+---
+
 # Epic ticket template
 
 An Epic is a big (spans multiple sprints) feature or task. It can span multiple sprints and can be broken down into smaller tasks. Use Epic tickets to group related tasks together into logical collections.

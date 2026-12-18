@@ -1,3 +1,15 @@
+---
+id: github-readme-template
+title: GitHub README template
+summary: Use this template to document a project's purpose, setup, scripts, environments, and supporting links.
+type: template
+languages: [all]
+use_cases: [all]
+products: [all]
+status: active
+template: readme
+---
+
 # Project name
 
 Here you can add a project description. Some questions that you can ask to make a description are:

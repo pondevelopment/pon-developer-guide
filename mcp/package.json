@@ -1,0 +1,16 @@
+{
+  "name": "pon-developer-guide-mcp",
+  "private": true,
+  "scripts": {
+    "build:content": "cargo run --manifest-path Cargo.toml -p guide-indexer -- build",
+    "build:worker": "npm run build:content && worker-build crates/guide-worker --release --out-dir ../../build",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "cargo test --manifest-path Cargo.toml --workspace",
+    "test:tools": "node scripts/smoke.mjs",
+    "validate": "cargo run --manifest-path Cargo.toml -p guide-indexer -- validate"
+  },
+  "devDependencies": {
+    "wrangler": "4.175.0"
+  }
+}

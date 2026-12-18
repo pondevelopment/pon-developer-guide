@@ -1,3 +1,15 @@
+---
+id: jira-bug-template
+title: Jira bug template
+summary: Use this template to report a bug with its observed and expected behavior and reproduction steps.
+type: template
+languages: [all]
+use_cases: [all]
+products: [all]
+status: active
+template: jira-bug
+---
+
 # Bug ticket template
 
 Use this template for reporting a bug or regression. It is important to that the input describes what is observed objectively, what is expected and how to reproduce the problem. Provide as much information as possible for a speedy resolution.

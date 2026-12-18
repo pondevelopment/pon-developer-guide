@@ -1,3 +1,14 @@
+---
+id: pull-request-approval-policy
+title: Pull request approval policy
+summary: Use this policy to classify changes as Ship, Show, or Ask and determine the appropriate human review.
+type: process
+languages: [all]
+use_cases: [all]
+products: [all]
+status: active
+---
+
 # Pull Request Approval Policy: Ship, Show, Ask
 
 ## Why this policy exists

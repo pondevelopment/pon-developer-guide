@@ -1,0 +1,10 @@
+{
+  "name": "pon-developer-guide",
+  "private": true,
+  "scripts": {
+    "test": "cargo test --manifest-path mcp/Cargo.toml --workspace",
+    "validate:index": "cargo run --manifest-path mcp/Cargo.toml -p guide-indexer -- validate",
+    "build:index": "cargo run --manifest-path mcp/Cargo.toml -p guide-indexer -- build",
+    "build:mcp": "npm --prefix mcp run build:worker"
+  }
+}

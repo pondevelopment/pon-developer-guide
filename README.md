@@ -1,3 +1,14 @@
+---
+id: pon-developer-guide
+title: Pon developer guide
+summary: Use this overview to find Pon's repository, code quality, security, logging, architecture, and pull request guidance.
+type: standard
+languages: [all]
+use_cases: [all]
+products: [all]
+status: active
+---
+
 # pon-developer-guide
 The Pon developer guide, guidelines, standards and best practices.
 
@@ -154,3 +165,123 @@ Below is a curated list of recommended reading to get you up to speed with inter
 - [Software Development Principles](https://docs.google.com/presentation/d/1tcgcg4OAxkFY-WhnsqEQn8J_wQHlADKankxaGlfSfjE)
 - [Microservice Principles](https://docs.google.com/presentation/d/1Wtu6kSWgfz6B2anCBWBdqREgRzD55kPGC9pA_ZbSieY)
 - [Software Testing & QA Principles](https://docs.google.com/presentation/d/1hhRo2mgResA5cheyEv9czfg4sfQH2Csx-YI_H4ApmQM)
+
+## Remote MCP server
+
+This repository is also the read-only content source for Pon's remote MCP server. The Rust
+Cloudflare Worker embeds the generated guideline bundle; no database or custom authentication
+is used. The raw JavaScript SonarCloud XML profile is excluded from the catalog. Its selected
+rules are extracted into
+[`tools/sonarcloud/sonarcloud_quality_profile_javascript.md`](tools/sonarcloud/sonarcloud_quality_profile_javascript.md).
+
+### Tools and content
+
+The server provides `list_guidelines`, `get_guideline`, `search_guidelines`, and `get_template`,
+along with each document as a `pon://guidelines/<id>` resource and prompts for code review,
+Jira stories, Jira bugs, and pull requests. Responses include the content version, derived from
+the Git commit (or a build timestamp when Git metadata is unavailable).
+
+Add a valid-front-matter Markdown file anywhere in the repository to include a new guideline.
+The indexer skips Markdown without front matter and fails on invalid metadata or duplicate IDs.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the schema and [mcp/](mcp/) for the Rust workspace.
+
+### Run locally
+
+Prerequisites: Rust 1.91 or later, Node.js 20 or later, npm, and the `wasm32-unknown-unknown`
+Rust target.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install worker-build --version 0.9.0 --locked
+npm ci --prefix mcp
+npm run dev --prefix mcp
+```
+
+Wrangler serves the MCP endpoint at `http://127.0.0.1:8787/mcp`. In another terminal, run the
+tool smoke test:
+
+```sh
+npm run test:tools --prefix mcp
+```
+
+The smoke test checks tool discovery, OWASP retrieval, a search for `secrets`, Jira story
+template retrieval, and the content-version response header. For the full test suite and
+front-matter validation:
+
+```sh
+npm test
+npm run validate:index
+cargo run --manifest-path mcp/Cargo.toml -p guide-indexer -- sonar --check
+```
+
+### Connect an MCP client
+
+- **MCP Inspector:** start the local Worker, run
+  [`npx @modelcontextprotocol/inspector`](https://github.com/modelcontextprotocol/inspector),
+  select Streamable HTTP, and connect to `http://127.0.0.1:8787/mcp`.
+- **VS Code:** add an HTTP server entry to `.vscode/mcp.json`:
+
+  ```json
+  {
+    "servers": {
+      "pon-developer-guide": {
+        "type": "http",
+        "url": "http://127.0.0.1:8787/mcp"
+      }
+    }
+  }
+  ```
+
+  See the [VS Code MCP server configuration guide](https://code.visualstudio.com/docs/copilot/chat/chat-mcp).
+  Replace the local URL with the deployed Worker URL for remote use. For example:
+  `https://<worker-domain>/mcp`.
+
+### Deploy and register with Cloudflare MCP Server Portal
+
+The GitHub Actions workflow validates pull requests and deploys merges to `main`. Configure
+these repository secrets for deployment:
+
+- `CLOUDFLARE_API_TOKEN` — token with permission to deploy Workers.
+- `CLOUDFLARE_ACCOUNT_ID` — the Cloudflare account identifier used by Wrangler.
+
+To register a deployed endpoint in [Cloudflare MCP Server Portal](https://developers.cloudflare.com/cloudflare-one/access-controls/ai-controls/mcp-portals/):
+
+1. In **Zero Trust → Access controls → MCP Portals**, create or select a portal.
+2. Add an MCP server and enter the deployed Worker URL ending in `/mcp`.
+3. Configure [**Worker-level Cloudflare Access**](https://developers.cloudflare.com/workers/configuration/cloudflare-access/)
+   for `pon-developer-guide-mcp` before making the endpoint available. Worker-level Access
+   protects the Worker across its `workers.dev`, preview, and custom-domain URLs; a policy on
+   the Portal alone is insufficient.
+4. Create an Access service token and add a **Service Auth** policy for it to the Access
+   application protecting the Worker.
+5. In the Portal's server settings, leave upstream **Require user auth** disabled because this
+   server does not implement OAuth. Configure the server's admin credential to forward the
+   service token as `CF-Access-Client-Id` and `CF-Access-Client-Secret` headers. The Portal
+   documentation describes custom upstream headers.
+6. Configure the Portal's own Access application and allowed users or groups, authorize the
+   tools and prompts they may use, then test the connection.
+7. Verify that a direct request to the Worker without the service-token headers is denied, while
+   a call through the Portal succeeds.
+
+**Origin security:** the Worker contains no authentication code; Cloudflare Access enforces the
+policy before the Worker runs. `workers_dev` is enabled, so do not deploy it for production
+traffic until Worker-level Access and the Portal service-token policy are in place. Do not rely
+on the Portal's user login alone to protect the upstream Worker URL. Never commit the service
+token; store it only in Cloudflare's Access/Portal configuration. The Worker does not currently
+read or trust Access identity headers. If identity-aware behavior is added later, the
+`Cf-Access-Authenticated-User-Email` or `Cf-Access-Jwt-Assertion` request header can be read in
+`mcp/crates/guide-worker/src/worker_entry.rs` only after Access has authenticated the request.
+The Portal's admin-credential mode does not by itself provide per-user identity to the Worker.
+
+### Implementation references and pinned versions
+
+The Worker uses Cloudflare's Rust `workers-rs` API and a small Rust MCP dispatcher rather than
+the Agents SDK's TypeScript handler. The current [Cloudflare remote MCP guide](https://developers.cloudflare.com/agents/model-context-protocol/guides/remote-mcp-server/),
+[Cloudflare Rust Workers guide](https://developers.cloudflare.com/workers/languages/rust/), and
+[MCP TypeScript SDK documentation](https://ts.sdk.modelcontextprotocol.io/) informed the
+transport and protocol compatibility. The TypeScript SDK is documentation only; it is not a
+runtime dependency.
+
+Direct dependencies are pinned in the manifests and lockfiles: `worker` 0.9.0,
+`worker-build` 0.9.0, Wrangler 4.175.0, `pulldown-cmark` 0.13.6, `quick-xml` 0.42.0,
+`serde` 1.0.230, `serde_json` 1.0.157, and `serde_yaml_ng` 0.10.0.

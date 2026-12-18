@@ -1,3 +1,14 @@
+---
+id: owasp
+title: OWASP security guidance
+summary: Use this guide for practical OWASP API security risks, mitigations, and examples.
+type: security
+languages: [all]
+use_cases: [all]
+products: [all]
+status: active
+---
+
 # OWASP
 
 ## What is OWASP?
@@ -17,7 +28,7 @@ A key characteristic of OWASP is its dynamic nature. The guidelines and recommen
 In this chapter, special attention will be given to the most relevant and prevalent vulnerabilities as identified by OWASP. This approach ensures that we concentrate on the areas of highest impact and risk in web and API security.
 
 
-# OWASP API Security
+## OWASP API Security
 
 The header of each chapter title refers to the OWASP reference as published on [owasp.org](https://owasp.org).
 
@@ -179,6 +190,6 @@ An API relies on a third-party service to enrich user provided business addresse
 Bad actors use the third-party service to store an SQLi payload associated with a business created by them. Then they go after the vulnerable API providing specific input that makes it pull their "malicious business" from the third-party service. The SQLi payload ends up being executed by the database, exfiltrating data to an attacker's controlled server.
 
 
-# OWASP web Security
+## OWASP Web Security
 
 TBD

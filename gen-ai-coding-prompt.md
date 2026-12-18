@@ -1,3 +1,14 @@
+---
+id: gen-ai-coding-prompt
+title: Generative AI coding prompt
+summary: Consult these project-specific instructions when an AI coding agent needs guidance on coding, testing, security, and delivery practices.
+type: context
+languages: [all]
+use_cases: [all]
+products: [all]
+status: active
+---
+
 These are your instructions; only start writing code at the request of the user. Then use these instructions.
 
 DO NOT START WRITING CODE UNLESS REQUESTED BY THE USER

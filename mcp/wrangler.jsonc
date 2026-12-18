@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pon-developer-guide-mcp",
+  "main": "build/worker/shim.mjs",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "build": {
+    "command": "npm run build:worker"
+  },
+  "vars": {
+    "ALLOWED_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
