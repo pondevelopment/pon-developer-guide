@@ -1,33 +1,28 @@
 ---
 name: pon-coding-standards
-description: Pon coding standards and conventions. Use when writing or
-  reviewing code in this repo — covers constants over magic numbers, secure
-  logging (ECS), commit message format, and pull request expectations.
+description: Use Pon's remote guidelines MCP server, with essential fallback
+  rules when the server is unavailable.
+id: pon-coding-standards
+title: Pon coding standards
+summary: Use the Pon guidelines MCP for relevant rules, with essential security and workflow fallbacks when unavailable.
+type: standard
+languages: [all]
+use_cases: [all]
+products: [all]
+status: active
 ---
 
 # Pon coding standards
 
-When writing or reviewing code in this repository, apply these rules.
+Before writing or reviewing code in a Pon repository, use the `pon-developer-guide` MCP server:
 
-## Constants
+- Call `list_guidelines` to find guidance matching the language, product, or use case.
+- Call `search_guidelines` for relevant rules, then read applicable sections with `get_guideline`.
+- Use `get_template` when drafting a Jira issue, README, or pull request.
 
-- Never use magic numbers; name them as constants with a clear, single purpose.
-- Declare constants globally when used across multiple files.
-- Use constants for configuration that varies between environments.
+If the MCP server is unavailable, keep these essential rules as fallback:
 
-## Logging
-
-- Log through a library using ECS levels (error/debug/notice); avoid
-  `console.log`/`printf`.
-- Never log secrets, credentials, or PII.
-
-## Security
-
-- Validate and sanitize all inputs at system boundaries.
-- Follow OWASP guidance; treat third-party API data as untrusted.
-
-## Commits & pull requests
-
-- Use Conventional Commits (`type(scope): subject`), imperative mood.
-- Keep pull requests small and focused on a single issue.
-- The PR title references the issue/ticket.
+- Prefer named constants over magic numbers; share constants globally when needed across files.
+- Validate and sanitize input at system boundaries.
+- Use a logging library with ECS levels; never log secrets, credentials, or PII.
+- Use Conventional Commits and keep pull requests focused on one issue with its ticket reference.

@@ -1,3 +1,14 @@
+---
+id: pull-requests
+title: Pull request guidance
+summary: Use this guide to prepare, describe, and review pull requests in Pon repositories.
+type: process
+languages: [all]
+use_cases: [all]
+products: [all]
+status: active
+---
+
 Pull Request
 =======
 

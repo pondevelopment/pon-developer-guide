@@ -1,3 +1,14 @@
+---
+id: pon-software-development-vision
+title: Vision of software development at Pon
+summary: Use this vision to understand Pon's direction for AI-enabled product teams, software quality, and development practices.
+type: context
+languages: [all]
+use_cases: [all]
+products: [all]
+status: active
+---
+
 # Vision of software development at Pon
 
 ## 1 Business understanding becomes a core skill

@@ -1,3 +1,15 @@
+---
+id: jira-task-template
+title: Jira task template
+summary: Use this template to define a task's scope, background, problem, documentation, acceptance criteria, and stakeholders.
+type: template
+languages: [all]
+use_cases: [all]
+products: [all]
+status: active
+template: jira-task
+---
+
 # Task ticket template
 
 Use this template for describing a task - an activity that needs to happen (e.g. change a configuration, add a user). It is important to that the input describes the scope or boundaries of the change (e.g. which part of the solution), the acceptance criteria and the stakeholders that need to be informed. Provide as much input as possible for a good briefing.

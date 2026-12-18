@@ -1,14 +1,25 @@
+---
+id: programming-cheat-sheet
+title: Programming cheat sheet
+summary: Apply these concise Pon programming standards, including the guidance on constants and magic numbers.
+type: standard
+languages: [all]
+use_cases: [all]
+products: [all]
+status: active
+---
+
 # Programming cheat sheet
 A cheat sheet with the highlights of the Pon development standards.
 
-# Constants 
+## Constants
 
-## Constants and magic numbers
+### Constants and magic numbers
 
 Constants: Named variables holding a value that does not change.
 Magic Numbers: Direct usage of numbers in code without explanation of their meaning.
 
-## The use of constants
+### The use of constants
 
 In software development, constants play a crucial role in enhancing both
 readability and maintainability of code. A constant is a named variable 
@@ -33,7 +44,7 @@ In summary, constants are a preferred choice in coding due to their
 ability to make code more readable, understandable, and easy to maintain, 
 embodying Pon's advocacy for simplicity and precision in programming.
 
-### Do:
+#### Do:
 
 * Use Constants for Fixed Values: Utilize constants for values that remain 
 constant throughout the program.
@@ -44,7 +55,7 @@ in multiple places, declare constants in a global scope.
 * Use Constants for Configuration: Employ constants for configuration 
 settings that could change between environments.
 
-### Don't:
+#### Don't:
 
 * Don’t Use Magic Numbers: Avoid using literal numbers directly in the code.
 * Don’t Reuse Constants for Unrelated Purposes: A constant should have a 
@@ -57,7 +68,7 @@ such value
 * Don’t Overuse Constants: While useful, not every number needs to be a 
 constant, especially if it's self-explanatory like 0 or 1 in certain contexts.
 
-### Examples
+#### Examples
 
 ```
 // Good Practice

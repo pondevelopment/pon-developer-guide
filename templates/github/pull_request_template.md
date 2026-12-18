@@ -1,7 +1,19 @@
+---
+id: github-pull-request-template
+title: GitHub pull request template
+summary: Use this template to provide reviewers with a pull request summary, related tickets, QA steps, and a submission checklist.
+type: template
+languages: [all]
+use_cases: [all]
+products: [all]
+status: active
+template: pull-request
+---
+
 Pull Request Template
 =======
 
-### Step-by-step guide
+## Step-by-step guide
 How to add a pull request template to your GitHub repository
 
 1. Create a `.github` folder in the root of your repository if it doesn’t exist.
